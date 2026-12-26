@@ -62,3 +62,18 @@ button:disabled { opacity: .5; cursor: wait; }
 #effects button[aria-pressed="true"] { border-color: #ff5c8a; }
 #effects small { display: block; min-height: 1.2em; font-weight: 400; opacity: .7; }
 footer { margin-top: 24px; font-size: .85rem; opacity: .7; }
+
+.stage { position: relative; display: inline-block; max-width: 100%; }
+.stage canvas { display: block; }
+#tip {
+  position: absolute;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ff5c8a;
+  border-radius: 8px;
+  background: #141414;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: .85rem;
+}
+#tip strong { display: block; font-size: 1.1rem; }

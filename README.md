@@ -17,7 +17,8 @@ Then open http://localhost:8765. Opening `index.html` directly also works.
 
 - **Typing portrait**: the photo types itself out, then hearts float over it.
 - **Love in many languages**: the view pulls back to show the photo, made of "I love you"
-  in many languages.
+  in many languages. Hover or tap a word on the page to see its language. (A
+  downloaded GIF cannot do this.)
 
 ## Files
 

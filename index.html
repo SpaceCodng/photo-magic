@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Photo to Love GIF</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <main>
@@ -40,7 +40,11 @@
     <p id="status" role="status"></p>
 
     <section id="result" hidden>
-      <canvas id="preview"></canvas>
+      <div class="stage">
+        <canvas id="preview"></canvas>
+        <div id="tip" hidden></div>
+      </div>
+      <p id="hint"></p>
       <button id="download" type="button" disabled>Making your GIF&hellip;</button>
     </section>
 
@@ -52,8 +56,8 @@
   <script src="gif.js?v=3"></script>
   <script src="core.js?v=3"></script>
   <script src="effects/portrait.js?v=3"></script>
-  <script src="effects/words.js?v=4"></script>
+  <script src="effects/words.js?v=5"></script>
   <script src="stats.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

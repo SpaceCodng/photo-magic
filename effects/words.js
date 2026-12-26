@@ -1,13 +1,44 @@
 // The camera pulls back to show a photo made of "I love you" in many languages.
 const LOVE_WORDS = [
-  'I love you', 'Te amo', 'Je t’aime', 'Ich liebe dich', 'Ti amo', 'Eu te amo',
-  'Ik hou van jou', 'Jag älskar dig', 'Jeg elsker dig', 'Rakastan sinua', 'Ég elska þig',
-  'Kocham cię', 'Miluji tě', 'Szeretlek', 'Te iubesc', 'Volim te', 'Seni seviyorum',
-  'Я тебя люблю', 'Обичам те', 'Σ’ αγαπώ', 'Mahal kita', 'Aku cinta kamu', 'Anh yêu em',
-  'Nakupenda', 'Ek is lief vir jou', '我爱你', '愛してる', '사랑해', 'ฉันรักคุณ', 'أحبك',
-  'אני אוהב אותך', 'मैं तुमसे प्यार करता हूँ', 'నేను నిన్ను ప్రేమిస్తున్నాను',
-  'நான் உன்னை காதலிக்கிறேன்', 'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ', 'ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു',
-  'আমি তোমাকে ভালোবাসি', 'હું તને પ્રેમ કરું છું', 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ',
+  ['I love you', 'English'],
+  ['Te amo', 'Spanish'],
+  ['Je t’aime', 'French'],
+  ['Ich liebe dich', 'German'],
+  ['Ti amo', 'Italian'],
+  ['Eu te amo', 'Portuguese'],
+  ['Ik hou van jou', 'Dutch'],
+  ['Jag älskar dig', 'Swedish'],
+  ['Jeg elsker dig', 'Danish'],
+  ['Rakastan sinua', 'Finnish'],
+  ['Ég elska þig', 'Icelandic'],
+  ['Kocham cię', 'Polish'],
+  ['Miluji tě', 'Czech'],
+  ['Szeretlek', 'Hungarian'],
+  ['Te iubesc', 'Romanian'],
+  ['Volim te', 'Croatian'],
+  ['Seni seviyorum', 'Turkish'],
+  ['Я тебя люблю', 'Russian'],
+  ['Обичам те', 'Bulgarian'],
+  ['Σ’ αγαπώ', 'Greek'],
+  ['Mahal kita', 'Filipino'],
+  ['Aku cinta kamu', 'Indonesian'],
+  ['Anh yêu em', 'Vietnamese'],
+  ['Nakupenda', 'Swahili'],
+  ['Ek is lief vir jou', 'Afrikaans'],
+  ['我爱你', 'Chinese'],
+  ['愛してる', 'Japanese'],
+  ['사랑해', 'Korean'],
+  ['ฉันรักคุณ', 'Thai'],
+  ['أحبك', 'Arabic'],
+  ['אני אוהב אותך', 'Hebrew'],
+  ['मैं तुमसे प्यार करता हूँ', 'Hindi'],
+  ['నేను నిన్ను ప్రేమిస్తున్నాను', 'Telugu'],
+  ['நான் உன்னை காதலிக்கிறேன்', 'Tamil'],
+  ['ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ', 'Kannada'],
+  ['ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു', 'Malayalam'],
+  ['আমি তোমাকে ভালোবাসি', 'Bengali'],
+  ['હું તને પ્રેમ કરું છું', 'Gujarati'],
+  ['ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ', 'Punjabi'],
 ];
 
 EFFECTS.words = {
@@ -47,12 +78,15 @@ EFFECTS.words = {
     w.textBaseline = 'top';
     w.fillStyle = '#fff';
     let next = 0;
+    const placed = []; // where each phrase sits, for hovering
     for (let y = 0; y < big.height; y += size) {
       let x = -((y / size) % 5) * size * 2; // stagger the rows
       while (x < big.width) {
-        const word = LOVE_WORDS[next++ % LOVE_WORDS.length];
+        const [word, language] = LOVE_WORDS[next++ % LOVE_WORDS.length];
+        const length = w.measureText(word).width;
         w.fillText(word, x, y);
-        x += w.measureText(word).width + size * 0.35;
+        placed.push({ x, y, length, word, language });
+        x += length + size * 0.35;
       }
     }
     w.globalCompositeOperation = 'source-in';
@@ -69,23 +103,36 @@ EFFECTS.words = {
 
     const glow = style === 'photo' ? [255, 224, 178] : TINTS[style];
 
+    // The part of the big picture shown in a frame: from 7x zoom out to all of it.
+    function view(frame) {
+      const t = Math.min(1, frame / (ZOOM - 1));
+      const zoom = 7 ** (1 - t * t * (3 - 2 * t));
+      const sw = big.width / zoom;
+      const sh = big.height / zoom;
+      // Aim a little high, where faces usually are.
+      return { sx: (big.width - sw) / 2, sy: (big.height - sh) * 0.38, sw, sh };
+    }
+
     return {
       width,
       height: height + (message ? MESSAGE_HEIGHT : 0),
       frames: ZOOM + SHINE + 1,
       // hundredths of a second
       delay: (frame) => (frame === ZOOM + SHINE ? 250 : 10),
+      hint: 'Hover or tap a word to see its language.',
+      // The phrase under a point of the preview, or null.
+      wordAt(px, py, frame) {
+        if (px < 0 || py < 0 || px >= width || py >= height) return null;
+        const { sx, sy, sw, sh } = view(frame);
+        const x = sx + (px / width) * sw;
+        const y = sy + (py / height) * sh;
+        return placed.find((p) => x >= p.x && x < p.x + p.length && y >= p.y && y < p.y + size) || null;
+      },
       draw(ctx, frame) {
         ctx.fillStyle = `rgb(${BG})`;
         ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-        // Pull back from 7x to the whole picture, easing in and out.
-        const t = Math.min(1, frame / (ZOOM - 1));
-        const zoom = 7 ** (1 - t * t * (3 - 2 * t));
-        const sw = big.width / zoom;
-        const sh = big.height / zoom;
-        const sx = (big.width - sw) / 2;
-        const sy = (big.height - sh) * 0.38; // aim a little high, where faces usually are
+        const { sx, sy, sw, sh } = view(frame);
         ctx.drawImage(art, sx, sy, sw, sh, 0, 0, width, height);
 
         // A soft band of light sweeps down once the whole picture is visible.

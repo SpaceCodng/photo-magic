@@ -7,6 +7,8 @@ let photo = null;
 let gifUrl = null;
 let fileName = 'love';
 let job = 0; // bumps on every change so an older render stops itself
+let playing = null; // the finished animation and the frame on screen
+let hovering = false; // the preview pauses while the pointer is on it
 
 // ---------- choosing an effect ----------
 
@@ -87,6 +89,9 @@ async function render() {
     detail: Number($('detail').value),
   });
 
+  playing = null;
+  hideTip();
+  $('hint').textContent = animation.hint || '';
   canvas.width = animation.width;
   canvas.height = animation.height;
   $('result').hidden = false;
@@ -126,12 +131,56 @@ async function render() {
   let frame = 0;
   const play = () => {
     if (mine !== job) return;
+    if (hovering) {
+      setTimeout(play, 100);
+      return;
+    }
     animation.draw(ctx, frame);
+    playing = { animation, frame };
     const wait = (animation.delay?.(frame) ?? 10) * 10;
     frame = (frame + 1) % animation.frames;
     setTimeout(play, wait);
   };
   play();
+}
+
+// ---------- naming the word under the pointer ----------
+
+function showTip(e) {
+  hovering = true;
+  const tip = $('tip');
+  const box = canvas.getBoundingClientRect();
+  const x = e.clientX - box.left;
+  const y = e.clientY - box.top;
+  const found = playing?.animation.wordAt?.(
+    (x * canvas.width) / box.width,
+    (y * canvas.height) / box.height,
+    playing.frame,
+  );
+  tip.hidden = !found;
+  if (!found) return;
+  const phrase = document.createElement('strong');
+  phrase.textContent = found.word;
+  phrase.dir = 'auto';
+  tip.replaceChildren(phrase, found.language);
+  // Keep the label inside the picture.
+  const left = Math.min(Math.max(x - tip.offsetWidth / 2, 0), box.width - tip.offsetWidth);
+  const above = y - tip.offsetHeight - 14;
+  tip.style.left = `${left}px`;
+  tip.style.top = `${above < 0 ? y + 18 : above}px`;
+}
+
+canvas.addEventListener('pointermove', showTip);
+canvas.addEventListener('pointerdown', showTip);
+canvas.addEventListener('pointerleave', (e) => {
+  // A finger lifting also "leaves"; keep the label up until a tap elsewhere.
+  if (e.pointerType === 'mouse') hideTip();
+});
+addEventListener('pointerdown', (e) => e.target !== canvas && hideTip());
+
+function hideTip() {
+  hovering = false;
+  $('tip').hidden = true;
 }
 
 stats.start();
