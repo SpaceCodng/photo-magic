@@ -9,7 +9,9 @@
 <body>
   <main>
     <h1>Photo to Love GIF <span>&hearts;</span></h1>
-    <p class="sub">Drop a photo and watch it type itself out. Your photo never leaves your device.</p>
+    <p class="sub">Drop a photo and turn it into an animated GIF. Your photo never leaves your device.</p>
+
+    <div id="effects" role="group" aria-label="Effect"></div>
 
     <label id="drop" for="file">
       <strong>Drag a photo here</strong>
@@ -36,12 +38,26 @@
 
     <p id="status" role="status"></p>
 
+    <section id="eyes" hidden>
+      <p>Tap each eye on your photo so the circles sit on them.</p>
+      <canvas id="picker"></canvas>
+    </section>
+
     <section id="result" hidden>
       <canvas id="preview"></canvas>
       <button id="download" type="button" disabled>Making your GIF&hellip;</button>
     </section>
+
+    <footer>
+      <p id="visitors"></p>
+      <p id="privacy" hidden>We count visits and which effect is used. Your photo is never sent.</p>
+    </footer>
   </main>
   <script src="gif.js"></script>
+  <script src="core.js"></script>
+  <script src="effects/portrait.js"></script>
+  <script src="effects/eyes.js"></script>
+  <script src="stats.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
