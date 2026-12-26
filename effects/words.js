@@ -1,4 +1,4 @@
-// "I love you" glows, then the camera pulls back to show a photo made of it in many languages.
+// The camera pulls back to show a photo made of "I love you" in many languages.
 const LOVE_WORDS = [
   'I love you', 'Te amo', 'Je t’aime', 'Ich liebe dich', 'Ti amo', 'Eu te amo',
   'Ik hou van jou', 'Jag älskar dig', 'Jeg elsker dig', 'Rakastan sinua', 'Ég elska þig',
@@ -72,28 +72,15 @@ EFFECTS.words = {
     return {
       width,
       height: height + (message ? MESSAGE_HEIGHT : 0),
-      frames: 1 + ZOOM + SHINE + 1,
+      frames: ZOOM + SHINE + 1,
       // hundredths of a second
-      delay: (frame) => (frame === 0 ? 120 : frame === ZOOM + SHINE + 1 ? 250 : 10),
+      delay: (frame) => (frame === ZOOM + SHINE ? 250 : 10),
       draw(ctx, frame) {
         ctx.fillStyle = `rgb(${BG})`;
         ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-        if (frame === 0) {
-          ctx.save();
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = 'bold 64px Georgia, serif';
-          ctx.shadowColor = `rgb(${glow})`;
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = `rgb(${glow})`;
-          ctx.fillText('I love you', width / 2, height / 2, width - 40);
-          ctx.restore();
-          return;
-        }
-
         // Pull back from 7x to the whole picture, easing in and out.
-        const t = Math.min(1, (frame - 1) / (ZOOM - 1));
+        const t = Math.min(1, frame / (ZOOM - 1));
         const zoom = 7 ** (1 - t * t * (3 - 2 * t));
         const sw = big.width / zoom;
         const sh = big.height / zoom;
@@ -102,7 +89,7 @@ EFFECTS.words = {
         ctx.drawImage(art, sx, sy, sw, sh, 0, 0, width, height);
 
         // A soft band of light sweeps down once the whole picture is visible.
-        const shine = frame - ZOOM - 1;
+        const shine = frame - ZOOM;
         if (shine >= 0 && shine < SHINE) {
           const y = ((shine + 0.5) / SHINE) * height;
           const light = ctx.createLinearGradient(0, y - 60, 0, y + 60);
@@ -116,7 +103,7 @@ EFFECTS.words = {
           ctx.restore();
         }
 
-        if (message && frame > ZOOM) drawMessage(ctx, message, height);
+        if (message && frame >= ZOOM) drawMessage(ctx, message, height);
       },
     };
   },
