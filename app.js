@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('preview');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-let effectId = 'portrait';
+let effectId = null; // null while the cards are showing
 let photo = null;
 let gifUrl = null;
 let fileName = 'love';
@@ -13,21 +13,39 @@ let hovering = false; // the preview pauses while the pointer is on it
 // ---------- choosing an effect ----------
 
 for (const [id, effect] of Object.entries(EFFECTS)) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.effect = id;
-  button.append(effect.name, document.createElement('small'));
-  button.setAttribute('aria-pressed', id === effectId);
-  button.addEventListener('click', () => {
-    effectId = id;
-    for (const other of $('effects').children) {
-      other.setAttribute('aria-pressed', other === button);
-    }
-    $('style').value = effect.style;
-    if (photo) render();
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.dataset.effect = id;
+  const demo = document.createElement('canvas');
+  demo.setAttribute('aria-hidden', 'true');
+  const name = document.createElement('span');
+  name.textContent = effect.name;
+  card.append(demo, name, document.createElement('small'));
+  card.addEventListener('click', () => {
+    location.hash = id;
   });
-  $('effects').append(button);
+  $('effects').append(card);
+  playDemo(demo, effect);
 }
+
+// The address holds the chosen effect, so Back works and an effect can be linked to.
+function openFromAddress() {
+  const id = location.hash.slice(1);
+  effectId = Object.hasOwn(EFFECTS, id) ? id : null;
+  job++; // stop whatever was playing
+  document.body.classList.toggle('editing', Boolean(effectId));
+  $('workspace').hidden = !effectId;
+  $('back').hidden = !effectId;
+  $('status').textContent = '';
+  for (const card of $('effects').children) {
+    card.setAttribute('aria-pressed', card.dataset.effect === effectId);
+  }
+  if (!effectId) return;
+  $('style').value = EFFECTS[effectId].style;
+  scrollTo(0, 0);
+  if (photo) render();
+}
+addEventListener('hashchange', openFromAddress);
 
 // ---------- input ----------
 
@@ -44,10 +62,17 @@ async function loadFile(file) {
     return;
   }
   fileName = file.name.replace(/\.[^.]+$/, '') || 'love';
-  render();
+  $('drop').classList.add('small');
+  $('drop-title').textContent = 'Change photo';
+  $('controls').hidden = false;
+  if (effectId) render();
+  else $('status').textContent = 'Photo added. Now pick an effect.';
 }
 
-$('file').addEventListener('change', (e) => loadFile(e.target.files[0]));
+$('file').addEventListener('change', (e) => {
+  loadFile(e.target.files[0]);
+  e.target.value = ''; // so choosing the same photo again still counts
+});
 
 // Accept a drop anywhere on the page, so a near miss does not open the file.
 addEventListener('dragover', (e) => {
@@ -183,4 +208,5 @@ function hideTip() {
   $('tip').hidden = true;
 }
 
+openFromAddress();
 stats.start();

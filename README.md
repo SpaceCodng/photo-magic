@@ -15,6 +15,9 @@ Then open http://localhost:8765. Opening `index.html` directly also works.
 
 ## Effects
 
+The home view shows a card with a moving demo for each effect. A new effect gets its
+card and demo automatically. `#portrait` in the address opens that effect directly.
+
 - **Typing portrait**: the photo types itself out, then hearts float over it.
 - **Love in many languages**: the view pulls back to show the photo, made of "I love you"
   in many languages. Hover or tap a word on the page to see its language. (A
@@ -28,6 +31,7 @@ Then open http://localhost:8765. Opening `index.html` directly also works.
 | `app.js` | Photo input, effect choice, preview and download |
 | `core.js` | Character drawing and colours shared by effects |
 | `effects/` | One file per effect. Add a script tag in `index.html` for a new one |
+| `demo.js` | The moving demo on each effect card, made live from a drawn face |
 | `gif.js` | Writes the animated GIF |
 | `stats.js` | Visitor count and trending effects |
 
