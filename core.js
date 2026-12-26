@@ -6,7 +6,7 @@ const CELL_H = 8;
 const BG = [20, 20, 20];
 const HEART = [255, 92, 138];
 const RAMP = ' .:-=+*#%@';
-const TINTS = { cream: [238, 233, 216], green: [90, 255, 130], pink: [255, 170, 195] };
+const TINTS = { cream: [238, 233, 216], green: [90, 255, 130], pink: [255, 170, 195], gold: [255, 214, 150] };
 const MESSAGE_HEIGHT = 44;
 
 function mix(a, b, t) {

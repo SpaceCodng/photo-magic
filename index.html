@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Photo to Love GIF</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main>
@@ -28,6 +28,7 @@
           <option value="cream">Cream (like the reel)</option>
           <option value="green">Green terminal</option>
           <option value="pink">Pink</option>
+          <option value="gold">Warm gold</option>
           <option value="photo">Photo colours</option>
         </select>
       </label>
@@ -37,11 +38,6 @@
     </div>
 
     <p id="status" role="status"></p>
-
-    <section id="eyes" hidden>
-      <p>Tap each eye on your photo so the circles sit on them.</p>
-      <canvas id="picker"></canvas>
-    </section>
 
     <section id="result" hidden>
       <canvas id="preview"></canvas>
@@ -53,11 +49,11 @@
       <p id="privacy" hidden>We count visits and which effect is used. Your photo is never sent.</p>
     </footer>
   </main>
-  <script src="gif.js"></script>
-  <script src="core.js"></script>
-  <script src="effects/portrait.js"></script>
-  <script src="effects/eyes.js"></script>
-  <script src="stats.js"></script>
-  <script src="app.js"></script>
+  <script src="gif.js?v=3"></script>
+  <script src="core.js?v=3"></script>
+  <script src="effects/portrait.js?v=3"></script>
+  <script src="effects/words.js?v=3"></script>
+  <script src="stats.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

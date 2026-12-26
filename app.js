@@ -4,8 +4,6 @@ const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
 let effectId = 'portrait';
 let photo = null;
-let eyes = null;
-let nextEye = 0;
 let gifUrl = null;
 let fileName = 'love';
 let job = 0; // bumps on every change so an older render stops itself
@@ -24,7 +22,7 @@ for (const [id, effect] of Object.entries(EFFECTS)) {
       other.setAttribute('aria-pressed', other === button);
     }
     $('style').value = effect.style;
-    update();
+    if (photo) render();
   });
   $('effects').append(button);
 }
@@ -44,10 +42,7 @@ async function loadFile(file) {
     return;
   }
   fileName = file.name.replace(/\.[^.]+$/, '') || 'love';
-  // A starting guess for a face in the middle; the visitor can correct it.
-  eyes = [{ x: 0.38, y: 0.42 }, { x: 0.62, y: 0.42 }];
-  nextEye = 0;
-  update();
+  render();
 }
 
 $('file').addEventListener('change', (e) => loadFile(e.target.files[0]));
@@ -70,41 +65,6 @@ for (const id of ['message', 'style', 'detail']) {
   $(id).addEventListener('change', () => photo && render());
 }
 
-// ---------- marking the eyes ----------
-
-function drawPicker() {
-  const picker = $('picker');
-  picker.width = Math.min(photo.width, 720);
-  picker.height = Math.round((picker.width * photo.height) / photo.width);
-  const p = picker.getContext('2d');
-  p.drawImage(photo, 0, 0, picker.width, picker.height);
-  p.strokeStyle = `rgb(${HEART})`;
-  p.lineWidth = Math.max(3, picker.width / 150);
-  for (const eye of eyes) {
-    p.beginPath();
-    p.arc(eye.x * picker.width, eye.y * picker.height, picker.width / 30, 0, Math.PI * 2);
-    p.stroke();
-  }
-}
-
-$('picker').addEventListener('click', (e) => {
-  const box = e.target.getBoundingClientRect();
-  eyes[nextEye] = {
-    x: (e.clientX - box.left) / box.width,
-    y: (e.clientY - box.top) / box.height,
-  };
-  nextEye = 1 - nextEye;
-  update();
-});
-
-function update() {
-  if (!photo) return;
-  const needsEyes = Boolean(EFFECTS[effectId].needsEyes);
-  $('eyes').hidden = !needsEyes;
-  if (needsEyes) drawPicker();
-  render();
-}
-
 // ---------- animation and GIF ----------
 
 $('download').addEventListener('click', () => {
@@ -122,7 +82,6 @@ async function render() {
   const style = $('style').value;
   const animation = EFFECTS[id].build({
     photo,
-    eyes,
     style,
     message: $('message').value.trim(),
     detail: Number($('detail').value),
@@ -149,7 +108,7 @@ async function render() {
     for (let i = 0; i < indexes.length; i++) {
       indexes[i] = nearest(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
     }
-    gif.addFrame(indexes, 10);
+    gif.addFrame(indexes, animation.delay?.(frame) ?? 10);
     const percent = Math.round(((frame + 1) / animation.frames) * 100);
     $('download').textContent = `Making your GIF… ${percent}%`;
     await pause();
@@ -168,8 +127,9 @@ async function render() {
   const play = () => {
     if (mine !== job) return;
     animation.draw(ctx, frame);
+    const wait = (animation.delay?.(frame) ?? 10) * 10;
     frame = (frame + 1) % animation.frames;
-    setTimeout(play, 100);
+    setTimeout(play, wait);
   };
   play();
 }

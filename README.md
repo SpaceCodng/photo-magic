@@ -16,7 +16,8 @@ Then open http://localhost:8765. Opening `index.html` directly also works.
 ## Effects
 
 - **Typing portrait**: the photo types itself out, then hearts float over it.
-- **Blinking eyes**: tap each eye on the photo, get a blinking close-up.
+- **Love in many languages**: "I love you" glows, then the view pulls back to show
+  the photo made of those words.
 
 ## Files
 
